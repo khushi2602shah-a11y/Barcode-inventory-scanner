@@ -174,7 +174,7 @@ body {
 
 #reader video {
   border-radius: 12px;
-  object-fit: cover;
+  object-fit: contain;
 }
 
 #reader__dashboard_section_csr button,
@@ -637,20 +637,16 @@ function callApi(params) {
 
 /******************** CAMERA SCANNER ********************/
 
+
 async function startScanner() {
-
   try {
-
     if (!window.Html5Qrcode) {
-      throw new Error("Barcode scanning library did not load. Refresh the page.");
+      throw new Error("Scanner library not loaded. Refresh the page.");
     }
 
-    if (scanner && scanner.isScanning) {
-      return;
-    }
+    if (scanner && scanner.isScanning) return;
 
     if (!scanner) {
-
       scanner = new Html5Qrcode("reader", {
         formatsToSupport: [
           Html5QrcodeSupportedFormats.EAN_13,
@@ -664,45 +660,28 @@ async function startScanner() {
       });
     }
 
-    showCameraMessage("Starting rear camera...");
+    showCameraMessage("Starting camera...");
 
     await scanner.start(
-
       { facingMode: "environment" },
-
       {
-        fps: 15,
-
-        qrbox: function(viewWidth, viewHeight) {
-          return {
-            width: Math.floor(viewWidth * 0.90),
-            height: Math.min(
-              Math.floor(viewHeight * 0.30),
-              200
-            )
-          };
-        },
-
+        fps: 10,
+        qrbox: function(width, height) {
+  return {
+    width: Math.min(420, Math.floor(width * 0.85)),
+    height: Math.min(120, Math.floor(height * 0.20))
+  };
+},
         disableFlip: true
-
       },
-
       async function(decodedText) {
-
         document.getElementById("barcode").value = decodedText;
-
-        showCameraMessage("Barcode detected: " + decodedText);
+        showCameraMessage("Barcode detected!");
 
         await stopScanner();
-
-        lookupProduct();
-
+        await lookupProduct();
       },
-
-      function() {
-        // Continue scanning when no barcode is detected.
-      }
-
+      function() {}
     );
 
     const video = document.querySelector("#reader video");
@@ -711,20 +690,12 @@ async function startScanner() {
       activeTrack = video.srcObject.getVideoTracks()[0];
     }
 
-    const zoomResult = await applyCameraZoom(currentZoom);
+    await applyCameraZoom(currentZoom);
 
-    showCameraMessage(
-      zoomResult
-        ? "Camera ready. 2x zoom applied. Position barcode inside the frame."
-        : "Camera ready. Device may not support adjustable camera zoom."
-    );
+    showCameraMessage("Camera ready. Position the barcode inside the frame.");
 
   } catch (error) {
-
     showMessage("Camera error: " + error.message, "error");
-
-    showCameraMessage("Camera could not start. Check camera permissions.");
-
   }
 }
 
