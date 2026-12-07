@@ -2,107 +2,606 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>My Inventory Scanner</title>
-  <script src="https://unpkg.com/html5-qrcode"></script>
-  <style>
-    body {
-      font-family: Arial, sans-serif;
-      background: #f3f6f9;
-      margin: 0;
-      padding: 20px;
-      color: #172033;
-    }
-    .container {
-      max-width: 480px;
-      margin: auto;
-      background: white;
-      padding: 22px;
-      border-radius: 16px;
-      box-shadow: 0 3px 14px #00000012;
-    }
-    h2 { text-align: center; }
-    button, input, select {
-      width: 100%;
-      box-sizing: border-box;
-      padding: 13px;
-      margin: 8px 0;
-      border-radius: 9px;
-      font-size: 16px;
-    }
-    button {
-      border: 0;
-      background: #1769d2;
-      color: white;
-      font-weight: bold;
-    }
-    button.secondary { background: #26364d; }
-    input, select { border: 1px solid #ccd3dd; }
-    #reader { width: 100%; margin-top: 12px; }
-    #message { margin-top: 14px; font-weight: bold; }
-    .product {
-      background: #eef5ff;
-      padding: 12px;
-      border-radius: 10px;
-      margin-top: 12px;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StockFlow | Smart Inventory</title>
+
+<script src="https://unpkg.com/html5-qrcode"></script>
+
+<style>
+:root {
+  --bg: #090d1c;
+  --panel: #141b32;
+  --panel2: #1b2440;
+  --purple: #8b5cf6;
+  --pink: #ec4899;
+  --cyan: #22d3ee;
+  --green: #34d399;
+  --red: #fb7185;
+  --white: #f8fafc;
+  --muted: #9ba9c6;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 18px;
+  font-family: Arial, Helvetica, sans-serif;
+  color: var(--white);
+  background:
+    radial-gradient(ellipse at top left, #33206d 0%, transparent 42%),
+    radial-gradient(ellipse at top right, #123b60 0%, transparent 35%),
+    var(--bg);
+  min-height: 100vh;
+}
+
+.container {
+  max-width: 520px;
+  margin: auto;
+}
+
+/* HEADER */
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 24px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.logo {
+  width: 48px;
+  height: 48px;
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 25px;
+  background: linear-gradient(135deg, var(--purple), var(--pink));
+  box-shadow: 0 5px 25px #8b5cf655;
+}
+
+.brand h1 {
+  font-size: 22px;
+  margin: 0;
+  letter-spacing: .5px;
+}
+
+.brand p {
+  margin: 4px 0 0;
+  font-size: 11px;
+  color: var(--muted);
+  letter-spacing: 1.5px;
+}
+
+.status {
+  font-size: 11px;
+  color: var(--green);
+  background: #34d39918;
+  border: 1px solid #34d39955;
+  padding: 8px 11px;
+  border-radius: 30px;
+}
+
+/* HERO */
+
+.hero {
+  padding: 24px;
+  border-radius: 23px;
+  margin-bottom: 20px;
+  background: linear-gradient(125deg, #6339c7, #a43b9a, #244c9e);
+  box-shadow: 0 12px 35px #5b21b655;
+  position: relative;
+  overflow: hidden;
+}
+
+.hero:after {
+  content: "✦";
+  position: absolute;
+  right: 18px;
+  top: -22px;
+  font-size: 120px;
+  color: #ffffff20;
+}
+
+.hero h2 {
+  font-size: 25px;
+  margin: 0 0 9px;
+}
+
+.hero p {
+  font-size: 13px;
+  line-height: 1.6;
+  color: #f1eaff;
+  margin: 0;
+  max-width: 280px;
+}
+
+/* SECTION */
+
+.section {
+  background: linear-gradient(145deg, #19213b, #10172c);
+  border: 1px solid #ffffff13;
+  padding: 19px;
+  border-radius: 21px;
+  margin-bottom: 17px;
+  box-shadow: 0 10px 30px #00000022;
+}
+
+.section-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 15px;
+}
+
+.section-heading h3 {
+  margin: 0;
+  font-size: 16px;
+}
+
+.section-heading span {
+  color: var(--cyan);
+  font-size: 11px;
+  letter-spacing: 1px;
+}
+
+/* SCANNER */
+
+.scanner-panel {
+  border: 1px solid #8b5cf655;
+  background: #080e20;
+  border-radius: 17px;
+  padding: 10px;
+  overflow: hidden;
+}
+
+#reader {
+  width: 100%;
+  border: none !important;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+#reader video {
+  border-radius: 12px;
+  object-fit: cover;
+}
+
+#reader__dashboard_section_csr button,
+#reader__dashboard_section_swaplink {
+  display: none !important;
+}
+
+#reader__status_span {
+  color: var(--cyan) !important;
+}
+
+.camera-message {
+  font-size: 12px;
+  color: var(--muted);
+  text-align: center;
+  margin: 12px 0 4px;
+  line-height: 1.5;
+}
+
+/* BUTTONS */
+
+button {
+  border: none;
+  cursor: pointer;
+  font-weight: bold;
+  font-size: 14px;
+  transition: .2s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:active {
+  transform: scale(.97);
+}
+
+.primary-btn {
+  width: 100%;
+  padding: 15px;
+  border-radius: 13px;
+  color: white;
+  background: linear-gradient(100deg, #7c3aed, #db2777);
+  box-shadow: 0 6px 18px #8b5cf644;
+  margin-top: 13px;
+}
+
+.stop-btn {
+  width: 100%;
+  padding: 13px;
+  border-radius: 13px;
+  color: #fecdd3;
+  background: #fb71851c;
+  border: 1px solid #fb718555;
+  margin-top: 9px;
+}
+
+.zoom-controls {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-top: 13px;
+}
+
+.zoom-btn {
+  padding: 12px 5px;
+  border-radius: 11px;
+  color: #cbd5e1;
+  background: #ffffff0c;
+  border: 1px solid #ffffff18;
+}
+
+.zoom-btn.active {
+  color: white;
+  background: linear-gradient(120deg, #7138d6, #a13cbd);
+  border-color: #c084fc;
+}
+
+/* INPUTS */
+
+label {
+  display: block;
+  color: #c4cce0;
+  font-size: 12px;
+  font-weight: bold;
+  margin: 15px 0 7px;
+}
+
+input, select {
+  width: 100%;
+  padding: 14px;
+  border-radius: 12px;
+  border: 1px solid #394563;
+  background: #0d1428;
+  color: white;
+  font-size: 15px;
+  outline: none;
+}
+
+input:focus, select:focus {
+  border-color: var(--purple);
+  box-shadow: 0 0 0 3px #8b5cf622;
+}
+
+input::placeholder {
+  color: #71809d;
+}
+
+/* PRODUCT CARD */
+
+.product-card {
+  display: none;
+  margin-top: 16px;
+  padding: 17px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #163b43, #182a45);
+  border: 1px solid #22d3ee55;
+}
+
+.product-card h4 {
+  margin: 0 0 12px;
+  font-size: 18px;
+  color: #67e8f9;
+}
+
+.product-detail {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 0;
+  border-bottom: 1px solid #ffffff12;
+  font-size: 12px;
+}
+
+.product-detail:last-child {
+  border: none;
+}
+
+.product-detail span:first-child {
+  color: #9fb0c9;
+}
+
+.product-detail span:last-child {
+  text-align: right;
+  font-weight: bold;
+}
+
+/* TRANSACTION TYPE */
+
+.type-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 9px;
+}
+
+.type-option {
+  padding: 14px 8px;
+  border-radius: 13px;
+  color: #bdc8dc;
+  background: #ffffff09;
+  border: 1px solid #ffffff18;
+}
+
+.type-option.selected.in {
+  color: #6ee7b7;
+  background: #34d39918;
+  border-color: #34d39988;
+}
+
+.type-option.selected.out {
+  color: #fda4af;
+  background: #fb718518;
+  border-color: #fb718588;
+}
+
+/* SAVE */
+
+.save-btn {
+  width: 100%;
+  padding: 17px;
+  margin-top: 20px;
+  border-radius: 14px;
+  background: linear-gradient(100deg, #0891b2, #2563eb, #7c3aed);
+  color: white;
+  font-size: 15px;
+  box-shadow: 0 7px 20px #2563eb44;
+}
+
+#message {
+  display: none;
+  margin-top: 15px;
+  padding: 13px;
+  border-radius: 12px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+#message.success {
+  display: block;
+  color: #6ee7b7;
+  background: #34d39916;
+  border: 1px solid #34d39955;
+}
+
+#message.error {
+  display: block;
+  color: #fda4af;
+  background: #fb718516;
+  border: 1px solid #fb718555;
+}
+
+#message.info {
+  display: block;
+  color: #93c5fd;
+  background: #3b82f616;
+  border: 1px solid #3b82f655;
+}
+
+/* FOOTER */
+
+.footer {
+  text-align: center;
+  color: #687895;
+  font-size: 11px;
+  padding: 14px 0 25px;
+}
+
+@media(max-width: 380px) {
+  body {
+    padding: 12px;
+  }
+
+  .hero h2 {
+    font-size: 21px;
+  }
+
+  .brand h1 {
+    font-size: 19px;
+  }
+}
+</style>
 </head>
+
 <body>
-  <div class="container">
-    <h2>📦 Inventory Scanner</h2>
 
-    <button onclick="startScanner()">Start Camera Scanner</button>
-    <button class="secondary" onclick="stopScanner()">Stop Scanner</button>
+<div class="container">
 
-    <div id="reader"></div>
+  <!-- HEADER -->
+  <header class="header">
+    <div class="brand">
+      <div class="logo">📦</div>
+      <div>
+        <h1>StockFlow</h1>
+        <p>SMART INVENTORY SYSTEM</p>
+      </div>
+    </div>
+    <div class="status">● LIVE SYSTEM</div>
+  </header>
 
-    <label>Barcode</label>
-    <input id="barcode" placeholder="Scan or enter barcode">
-
-    <button onclick="lookupProduct()">Find Product</button>
-
-    <div id="productInfo" class="product" style="display:none"></div>
-
-    <label>Transaction Type</label>
-    <select id="type">
-      <option value="Stock In">Stock In</option>
-      <option value="Stock Out">Stock Out</option>
-    </select>
-
-    <label>Quantity</label>
-    <input id="quantity" type="number" min="1" step="1" placeholder="Enter quantity">
-
-    <label>Notes</label>
-    <input id="notes" placeholder="Optional notes">
-
-    <label>Entered By</label>
-    <input id="employee" placeholder="Your name">
-
-    <button onclick="saveStock()">Save Transaction</button>
-
-    <div id="message"></div>
+  <!-- HERO -->
+  <div class="hero">
+    <h2>Inventory, made smarter.</h2>
+    <p>Scan products, manage stock and keep every transaction organised in one place.</p>
   </div>
 
+  <!-- CAMERA -->
+  <section class="section">
+
+    <div class="section-heading">
+      <h3>📷 Barcode Scanner</h3>
+      <span>CAMERA MODE</span>
+    </div>
+
+    <div class="scanner-panel">
+      <div id="reader"></div>
+    </div>
+
+    <div class="camera-message" id="cameraMessage">
+      Start your camera and position the barcode inside the scanning area.
+    </div>
+
+    <button class="primary-btn" id="startBtn" onclick="startScanner()">
+      📸 START CAMERA SCANNER
+    </button>
+
+    <button class="stop-btn" onclick="stopScanner()">
+      ■ Stop Camera
+    </button>
+
+    <label>Camera Zoom</label>
+
+    <div class="zoom-controls">
+      <button class="zoom-btn" data-zoom="1" onclick="setZoom(1)">1x</button>
+      <button class="zoom-btn" data-zoom="1.5" onclick="setZoom(1.5)">1.5x</button>
+      <button class="zoom-btn active" data-zoom="2" onclick="setZoom(2)">2x</button>
+    </div>
+
+    <div class="camera-message">
+      2x is requested by default. Actual zoom depends on your iPhone camera support.
+    </div>
+
+  </section>
+
+  <!-- PRODUCT SEARCH -->
+  <section class="section">
+
+    <div class="section-heading">
+      <h3>🔎 Product Identification</h3>
+      <span>LOOKUP</span>
+    </div>
+
+    <label>Product Barcode</label>
+
+    <input
+      id="barcode"
+      type="text"
+      inputmode="numeric"
+      placeholder="Scan or enter barcode number"
+      autocomplete="off"
+    >
+
+    <button class="primary-btn" onclick="lookupProduct()">
+      FIND PRODUCT →
+    </button>
+
+    <div id="productInfo" class="product-card"></div>
+
+  </section>
+
+  <!-- STOCK MANAGEMENT -->
+  <section class="section">
+
+    <div class="section-heading">
+      <h3>📊 Stock Management</h3>
+      <span>UPDATE</span>
+    </div>
+
+    <label>Choose Transaction Type</label>
+
+    <div class="type-grid">
+      <button
+        id="stockInBtn"
+        class="type-option selected in"
+        onclick="selectType('Stock In')"
+      >
+        ⬇ Stock In
+      </button>
+
+      <button
+        id="stockOutBtn"
+        class="type-option"
+        onclick="selectType('Stock Out')"
+      >
+        ⬆ Stock Out
+      </button>
+    </div>
+
+    <input type="hidden" id="type" value="Stock In">
+
+    <label>Quantity</label>
+    <input
+      id="quantity"
+      type="number"
+      min="1"
+      step="1"
+      placeholder="Enter quantity"
+    >
+
+    <label>Notes</label>
+    <input id="notes" placeholder="Optional transaction notes">
+
+    <label>Entered By</label>
+    <input id="employee" placeholder="Enter your name">
+
+    <button class="save-btn" onclick="saveStock()">
+      ✓ SAVE TRANSACTION
+    </button>
+
+    <div id="message"></div>
+
+  </section>
+
+  <div class="footer">
+    STOCKFLOW INVENTORY SYSTEM · POWERED BY GOOGLE SHEETS
+  </div>
+
+</div>
+
+
 <script>
-const API_URL = "https://script.google.com/macros/s/AKfycbxkFKOFd9tfyC3yvd86aEcMP1ZC5wxAwgzFzXdYIydx5kR35Eq0628icCDD1lhr6IWm/exec";
+
+/******************** API CONNECTION ********************/
+
+const API_URL =
+"https://script.google.com/macros/s/AKfycbxkFKOFd9tfyC3yvd86aEcMP1ZC5wxAwgzFzXdYIydx5kR35Eq0628icCDD1lhr6IWm/exec";
 
 let scanner = null;
 let currentProduct = null;
+let currentZoom = 2;
+let activeTrack = null;
+let selectedType = "Stock In";
 
-function showMessage(message, error = false) {
+
+/******************** MESSAGES ********************/
+
+function showMessage(message, type = "info") {
   const el = document.getElementById("message");
+
   el.textContent = message;
-  el.style.color = error ? "#c62828" : "#16803c";
+  el.className = type;
 }
+
+function showCameraMessage(message) {
+  document.getElementById("cameraMessage").textContent = message;
+}
+
+
+/******************** API REQUEST ********************/
 
 function callApi(params) {
   return new Promise((resolve, reject) => {
-    const callbackName = "inventoryCallback" + Date.now() +
+
+    const callbackName =
+      "inventoryCallback" +
+      Date.now() +
       Math.floor(Math.random() * 10000);
 
     const script = document.createElement("script");
+
     const query = new URLSearchParams({
       ...params,
       callback: callbackName
@@ -110,7 +609,7 @@ function callApi(params) {
 
     const timeout = setTimeout(() => {
       cleanup();
-      reject(new Error("The server did not respond. Please try again."));
+      reject(new Error("Server took too long to respond."));
     }, 20000);
 
     function cleanup() {
@@ -119,131 +618,416 @@ function callApi(params) {
       script.remove();
     }
 
-    window[callbackName] = (data) => {
+    window[callbackName] = function(data) {
       cleanup();
       resolve(data);
     };
 
-    script.onerror = () => {
+    script.onerror = function() {
       cleanup();
-      reject(new Error("Could not connect to the inventory server."));
+      reject(new Error("Could not connect to inventory server."));
     };
 
     script.src = API_URL + "?" + query.toString();
+
     document.body.appendChild(script);
   });
 }
 
+
+/******************** CAMERA SCANNER ********************/
+
 async function startScanner() {
+
   try {
-    if (!scanner) scanner = new Html5Qrcode("reader");
+
+    if (!window.Html5Qrcode) {
+      throw new Error("Barcode scanning library did not load. Refresh the page.");
+    }
+
+    if (scanner && scanner.isScanning) {
+      return;
+    }
+
+    if (!scanner) {
+
+      scanner = new Html5Qrcode("reader", {
+        formatsToSupport: [
+          Html5QrcodeSupportedFormats.EAN_13,
+          Html5QrcodeSupportedFormats.EAN_8,
+          Html5QrcodeSupportedFormats.UPC_A,
+          Html5QrcodeSupportedFormats.UPC_E,
+          Html5QrcodeSupportedFormats.CODE_128,
+          Html5QrcodeSupportedFormats.CODE_39,
+          Html5QrcodeSupportedFormats.ITF
+        ]
+      });
+    }
+
+    showCameraMessage("Starting rear camera...");
 
     await scanner.start(
+
       { facingMode: "environment" },
-      { fps: 10, qrbox: { width: 250, height: 150 } },
-      async (decodedText) => {
+
+      {
+        fps: 15,
+
+        qrbox: function(viewWidth, viewHeight) {
+          return {
+            width: Math.floor(viewWidth * 0.90),
+            height: Math.min(
+              Math.floor(viewHeight * 0.30),
+              200
+            )
+          };
+        },
+
+        disableFlip: true
+
+      },
+
+      async function(decodedText) {
+
         document.getElementById("barcode").value = decodedText;
+
+        showCameraMessage("Barcode detected: " + decodedText);
+
         await stopScanner();
+
         lookupProduct();
+
+      },
+
+      function() {
+        // Continue scanning when no barcode is detected.
       }
+
     );
-    showMessage("Camera started. Point it at a barcode.");
+
+    const video = document.querySelector("#reader video");
+
+    if (video && video.srcObject) {
+      activeTrack = video.srcObject.getVideoTracks()[0];
+    }
+
+    const zoomResult = await applyCameraZoom(currentZoom);
+
+    showCameraMessage(
+      zoomResult
+        ? "Camera ready. 2x zoom applied. Position barcode inside the frame."
+        : "Camera ready. Device may not support adjustable camera zoom."
+    );
+
   } catch (error) {
-    showMessage("Camera error: " + error.message, true);
+
+    showMessage("Camera error: " + error.message, "error");
+
+    showCameraMessage("Camera could not start. Check camera permissions.");
+
   }
 }
 
-async function stopScanner() {
-  if (scanner && scanner.isScanning) {
-    await scanner.stop();
+
+/******************** CAMERA ZOOM ********************/
+
+async function applyCameraZoom(value) {
+
+  if (!activeTrack) {
+    const video = document.querySelector("#reader video");
+
+    if (video && video.srcObject) {
+      activeTrack = video.srcObject.getVideoTracks()[0];
+    }
+  }
+
+  if (!activeTrack) {
+    return false;
+  }
+
+  try {
+
+    const capabilities = activeTrack.getCapabilities();
+
+    if (!capabilities || !capabilities.zoom) {
+      return false;
+    }
+
+    const minZoom = capabilities.zoom.min || 1;
+    const maxZoom = capabilities.zoom.max || 1;
+
+    const actualZoom = Math.min(
+      maxZoom,
+      Math.max(minZoom, value)
+    );
+
+    await activeTrack.applyConstraints({
+      advanced: [{ zoom: actualZoom }]
+    });
+
+    return true;
+
+  } catch (error) {
+
+    console.log("Camera zoom unavailable:", error);
+
+    return false;
   }
 }
 
-async function lookupProduct() {
-  const barcode = document.getElementById("barcode").value.trim();
-  if (!barcode) {
-    showMessage("Please scan or enter a barcode.", true);
+
+async function setZoom(value) {
+
+  currentZoom = value;
+
+  document.querySelectorAll(".zoom-btn").forEach(button => {
+    button.classList.toggle(
+      "active",
+      Number(button.dataset.zoom) === value
+    );
+  });
+
+  if (!scanner || !scanner.isScanning) {
+    showCameraMessage(
+      value + "x zoom selected. Start the camera to apply it."
+    );
     return;
   }
 
-  showMessage("Searching for product...");
+  const applied = await applyCameraZoom(value);
+
+  if (applied) {
+    showCameraMessage(value + "x camera zoom applied.");
+  } else {
+    showCameraMessage(
+      "Your camera does not expose adjustable zoom. The selected zoom cannot be applied."
+    );
+  }
+}
+
+
+/******************** STOP CAMERA ********************/
+
+async function stopScanner() {
 
   try {
+
+    if (scanner && scanner.isScanning) {
+      await scanner.stop();
+    }
+
+    activeTrack = null;
+
+    showCameraMessage("Camera stopped.");
+
+  } catch (error) {
+
+    showMessage("Unable to stop camera: " + error.message, "error");
+
+  }
+}
+
+
+/******************** PRODUCT LOOKUP ********************/
+
+async function lookupProduct() {
+
+  const barcode =
+    document.getElementById("barcode").value.trim();
+
+  if (!barcode) {
+    showMessage("Please scan or enter a barcode.", "error");
+    return;
+  }
+
+  showMessage("Searching for product...", "info");
+
+  try {
+
     const result = await callApi({
       action: "lookup",
       barcode: barcode
     });
 
     if (!result.found) {
+
       currentProduct = null;
+
       document.getElementById("productInfo").style.display = "none";
-      showMessage("Product not found. Check the barcode.", true);
+
+      showMessage(
+        result.message || "Product not found.",
+        "error"
+      );
+
       return;
     }
 
     currentProduct = result;
-    document.getElementById("productInfo").style.display = "block";
-    document.getElementById("productInfo").innerHTML =
-      "<b>Product:</b> " + escapeHtml(result.name) +
-      "<br><b>Category:</b> " + escapeHtml(result.category || "") +
-      "<br><b>Current Stock:</b> " + escapeHtml(result.stock);
 
-    showMessage("Product found!");
+    const productInfo = document.getElementById("productInfo");
+
+    productInfo.style.display = "block";
+
+    productInfo.innerHTML = `
+      <h4>✓ ${escapeHtml(result.name)}</h4>
+
+      <div class="product-detail">
+        <span>Barcode</span>
+        <span>${escapeHtml(result.barcode)}</span>
+      </div>
+
+      <div class="product-detail">
+        <span>Category</span>
+        <span>${escapeHtml(result.category || "-")}</span>
+      </div>
+
+      <div class="product-detail">
+        <span>Unit</span>
+        <span>${escapeHtml(result.unit || "-")}</span>
+      </div>
+
+      <div class="product-detail">
+        <span>Available Stock</span>
+        <span>${escapeHtml(result.stock)}</span>
+      </div>
+
+      <div class="product-detail">
+        <span>Reorder Level</span>
+        <span>${escapeHtml(result.reorderLevel)}</span>
+      </div>
+
+      <div class="product-detail">
+        <span>Stock Status</span>
+        <span style="color:${result.lowStock ? '#fb7185' : '#34d399'}">
+          ${result.lowStock ? 'LOW STOCK' : 'IN STOCK'}
+        </span>
+      </div>
+    `;
+
+    showMessage("Product found successfully!", "success");
+
   } catch (error) {
-    showMessage(error.message, true);
+
+    showMessage(error.message, "error");
+
   }
 }
 
+
+/******************** TRANSACTION TYPE ********************/
+
+function selectType(type) {
+
+  selectedType = type;
+
+  document.getElementById("type").value = type;
+
+  const inButton = document.getElementById("stockInBtn");
+  const outButton = document.getElementById("stockOutBtn");
+
+  inButton.classList.toggle("selected", type === "Stock In");
+  inButton.classList.toggle("in", type === "Stock In");
+
+  outButton.classList.toggle("selected", type === "Stock Out");
+  outButton.classList.toggle("out", type === "Stock Out");
+}
+
+
+/******************** SAVE TRANSACTION ********************/
+
 async function saveStock() {
+
   if (!currentProduct) {
-    showMessage("Find a product first.", true);
+    showMessage("Find a product before saving a transaction.", "error");
     return;
   }
 
-  const quantity = Number(document.getElementById("quantity").value);
+  const quantity = Number(
+    document.getElementById("quantity").value
+  );
+
   if (!Number.isInteger(quantity) || quantity <= 0) {
-    showMessage("Enter a valid quantity greater than zero.", true);
+    showMessage("Enter a valid whole-number quantity.", "error");
     return;
   }
 
-  const type = document.getElementById("type").value;
-  if (type === "Stock Out" && quantity > Number(currentProduct.stock)) {
-    showMessage("Not enough stock available.", true);
+  const type = selectedType;
+
+  if (
+    type === "Stock Out" &&
+    quantity > Number(currentProduct.stock)
+  ) {
+    showMessage("Not enough stock available.", "error");
     return;
   }
 
-  showMessage("Saving transaction...");
+  showMessage("Saving your transaction...", "info");
 
   try {
+
     const result = await callApi({
+
       action: "save",
+
       barcode: currentProduct.barcode,
+
       type: type,
+
       quantity: String(quantity),
+
       notes: document.getElementById("notes").value,
+
       employee: document.getElementById("employee").value
+
     });
 
     if (!result.success) {
-      showMessage(result.error || "Could not save transaction.", true);
+
+      showMessage(
+        result.error || "Could not save transaction.",
+        "error"
+      );
+
       return;
     }
 
-    showMessage("Transaction saved successfully!");
+    showMessage(
+      "✓ Transaction saved! " +
+      result.product +
+      " | New stock: " +
+      result.newStock,
+      "success"
+    );
+
     document.getElementById("quantity").value = "";
     document.getElementById("notes").value = "";
+
     await lookupProduct();
+
   } catch (error) {
-    showMessage(error.message, true);
+
+    showMessage(error.message, "error");
+
   }
 }
 
+
+/******************** HTML SAFETY ********************/
+
 function escapeHtml(value) {
+
   return String(value ?? "").replace(/[&<>"']/g, char => ({
-    "&": "&amp;", "<": "&lt;", ">": "&gt;",
-    '"': "&quot;", "'": "&#39;"
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
   })[char]);
+
 }
+
 </script>
+
 </body>
 </html>
