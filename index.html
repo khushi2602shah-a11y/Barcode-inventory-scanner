@@ -1,0 +1,249 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My Inventory Scanner</title>
+  <script src="https://unpkg.com/html5-qrcode"></script>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f3f6f9;
+      margin: 0;
+      padding: 20px;
+      color: #172033;
+    }
+    .container {
+      max-width: 480px;
+      margin: auto;
+      background: white;
+      padding: 22px;
+      border-radius: 16px;
+      box-shadow: 0 3px 14px #00000012;
+    }
+    h2 { text-align: center; }
+    button, input, select {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 13px;
+      margin: 8px 0;
+      border-radius: 9px;
+      font-size: 16px;
+    }
+    button {
+      border: 0;
+      background: #1769d2;
+      color: white;
+      font-weight: bold;
+    }
+    button.secondary { background: #26364d; }
+    input, select { border: 1px solid #ccd3dd; }
+    #reader { width: 100%; margin-top: 12px; }
+    #message { margin-top: 14px; font-weight: bold; }
+    .product {
+      background: #eef5ff;
+      padding: 12px;
+      border-radius: 10px;
+      margin-top: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>📦 Inventory Scanner</h2>
+
+    <button onclick="startScanner()">Start Camera Scanner</button>
+    <button class="secondary" onclick="stopScanner()">Stop Scanner</button>
+
+    <div id="reader"></div>
+
+    <label>Barcode</label>
+    <input id="barcode" placeholder="Scan or enter barcode">
+
+    <button onclick="lookupProduct()">Find Product</button>
+
+    <div id="productInfo" class="product" style="display:none"></div>
+
+    <label>Transaction Type</label>
+    <select id="type">
+      <option value="Stock In">Stock In</option>
+      <option value="Stock Out">Stock Out</option>
+    </select>
+
+    <label>Quantity</label>
+    <input id="quantity" type="number" min="1" step="1" placeholder="Enter quantity">
+
+    <label>Notes</label>
+    <input id="notes" placeholder="Optional notes">
+
+    <label>Entered By</label>
+    <input id="employee" placeholder="Your name">
+
+    <button onclick="saveStock()">Save Transaction</button>
+
+    <div id="message"></div>
+  </div>
+
+<script>
+const API_URL = "https://script.google.com/macros/s/AKfycbxkFKOFd9tfyC3yvd86aEcMP1ZC5wxAwgzFzXdYIydx5kR35Eq0628icCDD1lhr6IWm/exec";
+
+let scanner = null;
+let currentProduct = null;
+
+function showMessage(message, error = false) {
+  const el = document.getElementById("message");
+  el.textContent = message;
+  el.style.color = error ? "#c62828" : "#16803c";
+}
+
+function callApi(params) {
+  return new Promise((resolve, reject) => {
+    const callbackName = "inventoryCallback" + Date.now() +
+      Math.floor(Math.random() * 10000);
+
+    const script = document.createElement("script");
+    const query = new URLSearchParams({
+      ...params,
+      callback: callbackName
+    });
+
+    const timeout = setTimeout(() => {
+      cleanup();
+      reject(new Error("The server did not respond. Please try again."));
+    }, 20000);
+
+    function cleanup() {
+      clearTimeout(timeout);
+      delete window[callbackName];
+      script.remove();
+    }
+
+    window[callbackName] = (data) => {
+      cleanup();
+      resolve(data);
+    };
+
+    script.onerror = () => {
+      cleanup();
+      reject(new Error("Could not connect to the inventory server."));
+    };
+
+    script.src = API_URL + "?" + query.toString();
+    document.body.appendChild(script);
+  });
+}
+
+async function startScanner() {
+  try {
+    if (!scanner) scanner = new Html5Qrcode("reader");
+
+    await scanner.start(
+      { facingMode: "environment" },
+      { fps: 10, qrbox: { width: 250, height: 150 } },
+      async (decodedText) => {
+        document.getElementById("barcode").value = decodedText;
+        await stopScanner();
+        lookupProduct();
+      }
+    );
+    showMessage("Camera started. Point it at a barcode.");
+  } catch (error) {
+    showMessage("Camera error: " + error.message, true);
+  }
+}
+
+async function stopScanner() {
+  if (scanner && scanner.isScanning) {
+    await scanner.stop();
+  }
+}
+
+async function lookupProduct() {
+  const barcode = document.getElementById("barcode").value.trim();
+  if (!barcode) {
+    showMessage("Please scan or enter a barcode.", true);
+    return;
+  }
+
+  showMessage("Searching for product...");
+
+  try {
+    const result = await callApi({
+      action: "lookup",
+      barcode: barcode
+    });
+
+    if (!result.found) {
+      currentProduct = null;
+      document.getElementById("productInfo").style.display = "none";
+      showMessage("Product not found. Check the barcode.", true);
+      return;
+    }
+
+    currentProduct = result;
+    document.getElementById("productInfo").style.display = "block";
+    document.getElementById("productInfo").innerHTML =
+      "<b>Product:</b> " + escapeHtml(result.name) +
+      "<br><b>Category:</b> " + escapeHtml(result.category || "") +
+      "<br><b>Current Stock:</b> " + escapeHtml(result.stock);
+
+    showMessage("Product found!");
+  } catch (error) {
+    showMessage(error.message, true);
+  }
+}
+
+async function saveStock() {
+  if (!currentProduct) {
+    showMessage("Find a product first.", true);
+    return;
+  }
+
+  const quantity = Number(document.getElementById("quantity").value);
+  if (!Number.isInteger(quantity) || quantity <= 0) {
+    showMessage("Enter a valid quantity greater than zero.", true);
+    return;
+  }
+
+  const type = document.getElementById("type").value;
+  if (type === "Stock Out" && quantity > Number(currentProduct.stock)) {
+    showMessage("Not enough stock available.", true);
+    return;
+  }
+
+  showMessage("Saving transaction...");
+
+  try {
+    const result = await callApi({
+      action: "save",
+      barcode: currentProduct.barcode,
+      type: type,
+      quantity: String(quantity),
+      notes: document.getElementById("notes").value,
+      employee: document.getElementById("employee").value
+    });
+
+    if (!result.success) {
+      showMessage(result.error || "Could not save transaction.", true);
+      return;
+    }
+
+    showMessage("Transaction saved successfully!");
+    document.getElementById("quantity").value = "";
+    document.getElementById("notes").value = "";
+    await lookupProduct();
+  } catch (error) {
+    showMessage(error.message, true);
+  }
+}
+
+function escapeHtml(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;",
+    '"': "&quot;", "'": "&#39;"
+  })[char]);
+}
+</script>
+</body>
+</html>
