@@ -567,7 +567,7 @@ input::placeholder {
 /******************** API CONNECTION ********************/
 
 const API_URL =
-"https://script.google.com/macros/s/AKfycbxkFKOFd9tfyC3yvd86aEcMP1ZC5wxAwgzFzXdYIydx5kR35Eq0628icCDD1lhr6IWm/exec";
+"https://stockflow-api.khushi2602shah.workers.dev";
 
 let scanner = null;
 let currentProduct = null;
@@ -593,49 +593,30 @@ function showCameraMessage(message) {
 /******************** API REQUEST ********************/
 
 
-function callApi(params) {
-  return new Promise((resolve, reject) => {
-    const callbackName =
-      "inventoryCallback" +
-      Date.now() +
-      Math.floor(Math.random() * 100000);
+async function callApi(params) {
+  const query = new URLSearchParams(params);
 
-    const script = document.createElement("script");
-    const query = new URLSearchParams({
-      ...params,
-      callback: callbackName
-    });
-
-    let completed = false;
-
-    const timeout = setTimeout(() => {
-      finish(new Error("Server response timed out."));
-    }, 20000);
-
-    function finish(error, data) {
-      if (completed) return;
-      completed = true;
-
-      clearTimeout(timeout);
-      delete window[callbackName];
-      script.remove();
-
-      if (error) reject(error);
-      else resolve(data);
+  const response = await fetch(
+    API_URL + "?" + query.toString(),
+    {
+      method: "GET",
+      cache: "no-store"
     }
+  );
 
-    window[callbackName] = function(data) {
-      finish(null, data);
-    };
+  if (!response.ok) {
+    throw new Error("Inventory server error: " + response.status);
+  }
 
-    script.onerror = function() {
-      finish(new Error("Could not load the inventory server response."));
-    };
+  const data = await response.json();
 
-    script.src = API_URL + "?" + query.toString();
-    document.body.appendChild(script);
-  });
+  if (data.success === false && data.error) {
+    throw new Error(data.error);
+  }
+
+  return data;
 }
+
 
 
 /******************** CAMERA SCANNER ********************/
