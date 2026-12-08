@@ -22,9 +22,7 @@
   --muted: #9ba9c6;
 }
 
-* {
-  box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 
 body {
   margin: 0;
@@ -205,9 +203,7 @@ button {
   -webkit-tap-highlight-color: transparent;
 }
 
-button:active {
-  transform: scale(.97);
-}
+button:active { transform: scale(.97); }
 
 .primary-btn {
   width: 100%;
@@ -276,9 +272,7 @@ input:focus, select:focus {
   box-shadow: 0 0 0 3px #8b5cf622;
 }
 
-input::placeholder {
-  color: #71809d;
-}
+input::placeholder { color: #71809d; }
 
 /* PRODUCT CARD */
 
@@ -306,13 +300,9 @@ input::placeholder {
   font-size: 12px;
 }
 
-.product-detail:last-child {
-  border: none;
-}
+.product-detail:last-child { border: none; }
 
-.product-detail span:first-child {
-  color: #9fb0c9;
-}
+.product-detail span:first-child { color: #9fb0c9; }
 
 .product-detail span:last-child {
   text-align: right;
@@ -401,17 +391,9 @@ input::placeholder {
 }
 
 @media(max-width: 380px) {
-  body {
-    padding: 12px;
-  }
-
-  .hero h2 {
-    font-size: 21px;
-  }
-
-  .brand h1 {
-    font-size: 19px;
-  }
+  body { padding: 12px; }
+  .hero h2 { font-size: 21px; }
+  .brand h1 { font-size: 19px; }
 }
 </style>
 </head>
@@ -420,7 +402,6 @@ input::placeholder {
 
 <div class="container">
 
-  <!-- HEADER -->
   <header class="header">
     <div class="brand">
       <div class="logo">📦</div>
@@ -432,7 +413,6 @@ input::placeholder {
     <div class="status">● LIVE SYSTEM</div>
   </header>
 
-  <!-- HERO -->
   <div class="hero">
     <h2>Inventory, made smarter.</h2>
     <p>Scan products, manage stock and keep every transaction organised in one place.</p>
@@ -440,7 +420,6 @@ input::placeholder {
 
   <!-- CAMERA -->
   <section class="section">
-
     <div class="section-heading">
       <h3>📷 Barcode Scanner</h3>
       <span>CAMERA MODE</span>
@@ -473,19 +452,16 @@ input::placeholder {
     <div class="camera-message">
       2x is requested by default. Actual zoom depends on your iPhone camera support.
     </div>
-
   </section>
 
   <!-- PRODUCT SEARCH -->
   <section class="section">
-
     <div class="section-heading">
       <h3>🔎 Product Identification</h3>
       <span>LOOKUP</span>
     </div>
 
     <label>Product Barcode</label>
-
     <input
       id="barcode"
       type="text"
@@ -499,12 +475,10 @@ input::placeholder {
     </button>
 
     <div id="productInfo" class="product-card"></div>
-
   </section>
 
   <!-- STOCK MANAGEMENT -->
   <section class="section">
-
     <div class="section-heading">
       <h3>📊 Stock Management</h3>
       <span>UPDATE</span>
@@ -532,14 +506,62 @@ input::placeholder {
 
     <input type="hidden" id="type" value="Stock In">
 
-    <label>Quantity</label>
-    <input
-      id="quantity"
-      type="number"
-      min="1"
-      step="1"
-      placeholder="Enter quantity"
-    >
+    <!-- STOCK IN FIELDS -->
+    <div id="stockInFields">
+      <label>Supplier Name</label>
+      <select id="supplierName">
+        <option value="">Loading suppliers...</option>
+      </select>
+
+      <label>Quantity Purchased</label>
+      <input
+        id="quantity"
+        type="number"
+        min="1"
+        step="1"
+        inputmode="numeric"
+        placeholder="Enter quantity purchased"
+      >
+
+      <label>Purchase Price Per Unit (₹)</label>
+      <input
+        id="purchasePrice"
+        type="number"
+        min="0"
+        step="0.01"
+        inputmode="decimal"
+        placeholder="Enter purchase price"
+      >
+    </div>
+
+    <!-- STOCK OUT FIELDS -->
+    <div id="stockOutFields" style="display:none;">
+      <label>Quantity Sold</label>
+      <input
+        id="outQuantity"
+        type="number"
+        min="1"
+        step="1"
+        inputmode="numeric"
+        placeholder="Enter quantity sold"
+      >
+
+      <label>Selling Price Per Unit (₹)</label>
+      <input
+        id="sellingPrice"
+        type="number"
+        min="0"
+        step="0.01"
+        inputmode="decimal"
+        placeholder="Enter selling price"
+      >
+    </div>
+
+    <!-- TOTAL -->
+    <div id="totalBox" style="margin-top:15px;padding:15px;background:#ffffff10;border-radius:12px;">
+      <div style="font-size:12px;color:#9ba9c6;">TOTAL PURCHASE AMOUNT</div>
+      <div id="totalAmount" style="font-size:24px;font-weight:bold;margin-top:6px;">₹0.00</div>
+    </div>
 
     <label>Notes</label>
     <input id="notes" placeholder="Optional transaction notes">
@@ -552,7 +574,6 @@ input::placeholder {
     </button>
 
     <div id="message"></div>
-
   </section>
 
   <div class="footer">
@@ -560,7 +581,6 @@ input::placeholder {
   </div>
 
 </div>
-
 
 <script>
 
@@ -580,7 +600,6 @@ let selectedType = "Stock In";
 
 function showMessage(message, type = "info") {
   const el = document.getElementById("message");
-
   el.textContent = message;
   el.className = type;
 }
@@ -591,7 +610,6 @@ function showCameraMessage(message) {
 
 
 /******************** API REQUEST ********************/
-
 
 async function callApi(params) {
   const query = new URLSearchParams(params);
@@ -606,7 +624,6 @@ async function callApi(params) {
     );
 
     const responseText = await response.text();
-
     let data;
 
     try {
@@ -639,7 +656,6 @@ async function callApi(params) {
 
 /******************** CAMERA SCANNER ********************/
 
-
 async function startScanner() {
   try {
     if (!window.Html5Qrcode) {
@@ -669,11 +685,11 @@ async function startScanner() {
       {
         fps: 10,
         qrbox: function(width, height) {
-  return {
-    width: Math.min(420, Math.floor(width * 0.85)),
-    height: Math.min(120, Math.floor(height * 0.20))
-  };
-},
+          return {
+            width: Math.min(420, Math.floor(width * 0.85)),
+            height: Math.min(120, Math.floor(height * 0.20))
+          };
+        },
         disableFlip: true
       },
       async function(decodedText) {
@@ -705,7 +721,6 @@ async function startScanner() {
 /******************** CAMERA ZOOM ********************/
 
 async function applyCameraZoom(value) {
-
   if (!activeTrack) {
     const video = document.querySelector("#reader video");
 
@@ -714,17 +729,12 @@ async function applyCameraZoom(value) {
     }
   }
 
-  if (!activeTrack) {
-    return false;
-  }
+  if (!activeTrack) return false;
 
   try {
-
     const capabilities = activeTrack.getCapabilities();
 
-    if (!capabilities || !capabilities.zoom) {
-      return false;
-    }
+    if (!capabilities || !capabilities.zoom) return false;
 
     const minZoom = capabilities.zoom.min || 1;
     const maxZoom = capabilities.zoom.max || 1;
@@ -741,16 +751,13 @@ async function applyCameraZoom(value) {
     return true;
 
   } catch (error) {
-
     console.log("Camera zoom unavailable:", error);
-
     return false;
   }
 }
 
 
 async function setZoom(value) {
-
   currentZoom = value;
 
   document.querySelectorAll(".zoom-btn").forEach(button => {
@@ -782,21 +789,16 @@ async function setZoom(value) {
 /******************** STOP CAMERA ********************/
 
 async function stopScanner() {
-
   try {
-
     if (scanner && scanner.isScanning) {
       await scanner.stop();
     }
 
     activeTrack = null;
-
     showCameraMessage("Camera stopped.");
 
   } catch (error) {
-
     showMessage("Unable to stop camera: " + error.message, "error");
-
   }
 }
 
@@ -804,7 +806,6 @@ async function stopScanner() {
 /******************** PRODUCT LOOKUP ********************/
 
 async function lookupProduct() {
-
   const barcode =
     document.getElementById("barcode").value.trim();
 
@@ -816,30 +817,25 @@ async function lookupProduct() {
   showMessage("Searching for product...", "info");
 
   try {
-
     const result = await callApi({
       action: "lookup",
       barcode: barcode
     });
 
     if (!result.found) {
-
       currentProduct = null;
-
       document.getElementById("productInfo").style.display = "none";
 
       showMessage(
         result.message || "Product not found.",
         "error"
       );
-
       return;
     }
 
     currentProduct = result;
 
     const productInfo = document.getElementById("productInfo");
-
     productInfo.style.display = "block";
 
     productInfo.innerHTML = `
@@ -881,9 +877,7 @@ async function lookupProduct() {
     showMessage("Product found successfully!", "success");
 
   } catch (error) {
-
     showMessage(error.message, "error");
-
   }
 }
 
@@ -891,9 +885,7 @@ async function lookupProduct() {
 /******************** TRANSACTION TYPE ********************/
 
 function selectType(type) {
-
   selectedType = type;
-
   document.getElementById("type").value = type;
 
   const inButton = document.getElementById("stockInBtn");
@@ -904,92 +896,201 @@ function selectType(type) {
 
   outButton.classList.toggle("selected", type === "Stock Out");
   outButton.classList.toggle("out", type === "Stock Out");
+
+  document.getElementById("stockInFields").style.display =
+    type === "Stock In" ? "block" : "none";
+
+  document.getElementById("stockOutFields").style.display =
+    type === "Stock Out" ? "block" : "none";
+
+  document.getElementById("totalBox").firstElementChild.textContent =
+    type === "Stock In" ? "TOTAL PURCHASE AMOUNT" : "TOTAL SALES AMOUNT";
+
+  calculateTotal();
+}
+
+
+/******************** CALCULATE TOTAL ********************/
+
+function calculateTotal() {
+  const quantity = Number(document.getElementById(
+    selectedType === "Stock In" ? "quantity" : "outQuantity"
+  ).value);
+
+  const price = Number(document.getElementById(
+    selectedType === "Stock In" ? "purchasePrice" : "sellingPrice"
+  ).value);
+
+  const total = quantity > 0 && price >= 0 ? quantity * price : 0;
+
+  document.getElementById("totalAmount").textContent =
+    "₹" + total.toLocaleString("en-IN", {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    });
 }
 
 
 /******************** SAVE TRANSACTION ********************/
 
 async function saveStock() {
-
   if (!currentProduct) {
     showMessage("Find a product before saving a transaction.", "error");
     return;
   }
 
-  const quantity = Number(
-    document.getElementById("quantity").value
-  );
+  const type = selectedType;
+
+  const quantity = Number(document.getElementById(
+    type === "Stock In" ? "quantity" : "outQuantity"
+  ).value);
 
   if (!Number.isInteger(quantity) || quantity <= 0) {
     showMessage("Enter a valid whole-number quantity.", "error");
     return;
   }
 
-  const type = selectedType;
+  let supplierName = "";
+  let purchasePrice = "";
+  let sellingPrice = "";
 
-  if (
-    type === "Stock Out" &&
-    quantity > Number(currentProduct.stock)
-  ) {
-    showMessage("Not enough stock available.", "error");
-    return;
+  if (type === "Stock In") {
+    supplierName = document.getElementById("supplierName").value;
+    purchasePrice = document.getElementById("purchasePrice").value.trim();
+
+    if (!supplierName) {
+      showMessage("Please select a supplier.", "error");
+      return;
+    }
+
+    if (
+      purchasePrice === "" ||
+      !Number.isFinite(Number(purchasePrice)) ||
+      Number(purchasePrice) < 0
+    ) {
+      showMessage("Enter a valid purchase price per unit.", "error");
+      return;
+    }
+
+  } else {
+    sellingPrice = document.getElementById("sellingPrice").value.trim();
+
+    if (
+      sellingPrice === "" ||
+      !Number.isFinite(Number(sellingPrice)) ||
+      Number(sellingPrice) < 0
+    ) {
+      showMessage("Enter a valid selling price per unit.", "error");
+      return;
+    }
+
+    if (quantity > Number(currentProduct.stock)) {
+      showMessage(
+        "Not enough stock available. Available: " + currentProduct.stock,
+        "error"
+      );
+      return;
+    }
   }
 
   showMessage("Saving your transaction...", "info");
 
   try {
-
     const result = await callApi({
-
       action: "save",
-
       barcode: currentProduct.barcode,
-
       type: type,
-
       quantity: String(quantity),
-
+      supplierName: supplierName,
+      purchasePrice: purchasePrice,
+      sellingPrice: sellingPrice,
       notes: document.getElementById("notes").value,
-
       employee: document.getElementById("employee").value
-
     });
 
     if (!result.success) {
-
-      showMessage(
-        result.error || "Could not save transaction.",
-        "error"
-      );
-
+      showMessage(result.error || "Could not save transaction.", "error");
       return;
     }
 
     showMessage(
-      "✓ Transaction saved! " +
-      result.product +
-      " | New stock: " +
-      result.newStock,
+      "✓ Transaction saved! " + result.product +
+      " | Total: ₹" + Number(result.totalAmount).toLocaleString("en-IN", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      }) + " | New stock: " + result.newStock,
       "success"
     );
 
     document.getElementById("quantity").value = "";
+    document.getElementById("outQuantity").value = "";
+    document.getElementById("purchasePrice").value = "";
+    document.getElementById("sellingPrice").value = "";
     document.getElementById("notes").value = "";
+
+    calculateTotal();
 
     await lookupProduct();
 
   } catch (error) {
-
     showMessage(error.message, "error");
-
   }
 }
+
+
+/******************** SUPPLIER LOADING ********************/
+
+async function loadSuppliers() {
+  const dropdown = document.getElementById("supplierName");
+
+  dropdown.innerHTML =
+    '<option value="">Loading suppliers...</option>';
+
+  try {
+    const result = await callApi({ action: "suppliers" });
+
+    dropdown.innerHTML =
+      '<option value="">Select supplier</option>';
+
+    if (!result.suppliers || result.suppliers.length === 0) {
+      dropdown.innerHTML =
+        '<option value="">No active suppliers found</option>';
+      return;
+    }
+
+    result.suppliers.forEach(supplier => {
+      const option = document.createElement("option");
+      option.value = supplier.supplierName;
+      option.textContent = supplier.supplierName;
+      dropdown.appendChild(option);
+    });
+
+  } catch (error) {
+    console.error("Supplier loading error:", error);
+
+    dropdown.innerHTML =
+      '<option value="">Could not load suppliers</option>';
+
+    showMessage(
+      "Could not load suppliers: " + error.message,
+      "error"
+    );
+  }
+}
+
+
+/******************** LIVE TOTAL + INITIAL LOAD ********************/
+
+["quantity", "purchasePrice", "outQuantity", "sellingPrice"].forEach(id => {
+  document.getElementById(id).addEventListener("input", calculateTotal);
+});
+
+loadSuppliers();
 
 
 /******************** HTML SAFETY ********************/
 
 function escapeHtml(value) {
-
   return String(value ?? "").replace(/[&<>"']/g, char => ({
     "&": "&amp;",
     "<": "&lt;",
@@ -997,7 +1098,6 @@ function escapeHtml(value) {
     '"': "&quot;",
     "'": "&#39;"
   })[char]);
-
 }
 
 </script>
